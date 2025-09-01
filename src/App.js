@@ -1,26 +1,32 @@
 
 import './App.css';
 import {useState, useEffect } from 'react';
-import Header from "./components/Header";
+
 import DateTime from './components/DateTime';
 
+const todokey = 'todos';
 
 function App() {
   const [todo, settodo] = useState(""); 
-  const [Todos, setTodos] = useState([]); //state of array to render all the tas//state to put the task inks
+  const [Todos, setTodos] = useState(() => {
+  const storedTodos = localStorage.getItem(todokey);
+  if (storedTodos) {
+    try {
+      return JSON.parse(storedTodos);
+    } catch (error) {
+      console.error("Failed to parse todos from localStorage", error);
+      setTodos([]); // fallback
+    }
+  }
+  return []; //if nothing is there
+}); //state of array to render all the tas//state to put the task inks
+
   const [editIndex, setEditIndex] = useState(-1);
  
-// Load todos from local storage
-useEffect(() => {
-  const storedTodos = localStorage.getItem('todos');
-  if (storedTodos) {
-    setTodos(JSON.parse(storedTodos));
-  }
-}, []);
 
 // Save todos to local storage on change
 useEffect(() => {
-  localStorage.setItem('todos', JSON.stringify(Todos));
+  localStorage.setItem(todokey, JSON.stringify(Todos));
 }, [Todos]);
 
   const handleAdd = () => {
@@ -29,6 +35,17 @@ useEffect(() => {
       settodo("");
     }
   };
+  const handleKeyDown = (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault(); // stop default form submit
+    handleAdd();
+  }
+};
+
+  const  handleclear =()=>{
+    setTodos([]);
+     localStorage.removeItem(todokey); //remove from local storage also
+  }
 
   const handleDelete = (index) => {
     const newTodos = Todos.filter((_, idx) => idx !== index); //eliminating the deleting index and returing everything else.
@@ -69,14 +86,15 @@ useEffect(() => {
 
   return (
     <>
-      <Header title="My Todo" />
+    
       <div className="container my-5 p-4 rounded border border-dark bg-light">
         <div className="addtodo text-center mb-4">
           <h2 className="text-success mb-3">Add Your Task</h2>
-           <DateTime/>
+              <DateTime/>
           <div className="input-group mb-3 w-75 mx-auto">
             <input
               onChange={handlechange}
+              onKeyDown={handleKeyDown} 
               value={todo}
               type="text"
               className="form-control"
@@ -113,10 +131,15 @@ useEffect(() => {
                 <div>
                   <button onClick={() => handleEdit(index)} className="btn btn-outline-info btn-sm me-2">EDIT</button>
                   <button onClick={() => handleDelete(index)} className="btn btn-outline-danger btn-sm">DELETE</button>
+                  
                 </div>
+             
               </div>
             ))
+           
           )}
+             {Todos.length ===0 ? null : (
+               <button onClick={() => handleclear()} className="btn btn-outline-danger btn-sm">CLEAR ALL</button>)} 
         </div>
       </div>
     </>

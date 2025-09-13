@@ -54,7 +54,7 @@ function Todo() {
       handleAdd();
     }
   };
-
+  
   const isOverdue = (task) => {
     if (!task.dueDate || task.isComplete) return false;
     return new Date(task.dueDate) < new Date();
@@ -167,7 +167,7 @@ function Todo() {
 
       {/* Add Task Section */}
       <div className="addtodo text-center mb-4">
-        <h2 className="text-success mb-3">Add Your Task</h2>
+        <h2 className="text-primary mb-3"> Your Task</h2>
         <DateTime />
         <div className="input-group mb-3 w-75 mx-auto">
           <input
@@ -175,10 +175,11 @@ function Todo() {
             onKeyDown={handleKeyDown}
             value={todo}
             type="text"
+            placeholder="Enter your task"
             className={`form-control ${
               darkMode ? "bg-dark text-light border-light" : ""
             }`}
-            placeholder="Enter your task"
+            
           />
           <select
             className={`form-select ${
@@ -190,9 +191,9 @@ function Todo() {
             <option value="" disabled>
               Set Priority
             </option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
+            <option value="High" className="text-danger">High</option>
+            <option value="Medium" className="text-warning">Medium</option>
+            <option value="Low" className="text-success">Low</option>
           </select>
           <input
             type="date"
